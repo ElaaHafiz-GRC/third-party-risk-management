@@ -15,10 +15,10 @@ endobj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
 endobj
 6 0 obj
-<< /Length 4629 >>
+<< /Length 4597 >>
 stream
 0.065 0.13 0.22 rg 0 718 612 74 re f
-1 1 1 rg BT /B 9 Tf 34 769 Td (NORTHSTAR PAPER     /     EXECUTIVE REVIEW                                   SYNTHETIC DAT) Tj ET
+1 1 1 rg BT /B 9 Tf 34 769 Td (NORTHSTAR PAPER     /     EXECUTIVE REVIEW     /     SYNTHETIC DATA) Tj ET
 1 1 1 rg BT /B 20 Tf 34 737 Td (Third-party risk) Tj ET
 0.02 0.39 0.36 rg BT /B 14 Tf 34 689 Td (Portfolio overview) Tj ET
 0.93 0.96 0.97 rg 34 614 132 60 re f
@@ -36,7 +36,7 @@ stream
 0.02 0.39 0.36 rg BT /B 13 Tf 34 586 Td (Decision focus) Tj ET
 0.065 0.13 0.22 rg BT /R 10 Tf 34 566 Td (Check exit and recovery alternatives for the largest provider before renewing critical ) Tj ET
 0.065 0.13 0.22 rg BT /R 10 Tf 34 552 Td (suppliers. ) Tj ET
-0.02 0.39 0.36 rg BT /B 12 Tf 34 515 Td (Portfolio focus groups   /   selected condition vs total) Tj ET
+0.02 0.39 0.36 rg BT /B 12 Tf 34 515 Td (Priority groups   /   matching records vs total) Tj ET
 0.065 0.13 0.22 rg BT /R 9 Tf 34 491 Td (Cirrus) Tj ET
 0.88 0.92 0.94 rg 215 491 278 7 re f
 0.02 0.39 0.36 rg 215 491 213.84615384615384 7 re f
@@ -98,5 +98,5 @@ xref
 trailer
 << /Root 1 0 R /Size 7 >>
 startxref
-5074
+5042
 %%EOF

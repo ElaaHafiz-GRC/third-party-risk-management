@@ -53,7 +53,7 @@ export function brief(
   }
   rect(0, 718, 612, 74, navy);
   line(
-    "NORTHSTAR PAPER     /     EXECUTIVE REVIEW                                   SYNTHETIC DATA",
+    "NORTHSTAR PAPER     /     EXECUTIVE REVIEW     /     SYNTHETIC DATA",
     34,
     769,
     9,
@@ -67,7 +67,7 @@ export function brief(
     .forEach(([k, v], i) => {
       let x = 34 + i * 138;
       rect(x, 614, 132, 60, "0.93 0.96 0.97");
-      line(k, x + 6, 655, 8, muted, false, 27);
+      line(k, x + 6, 655, 8, muted, false, 33);
       line(String(v), x + 6, 629, 17, navy, true, 13);
     });
   line("Decision focus", 34, 586, 13, teal, true);
@@ -84,7 +84,7 @@ export function brief(
   }
   line(str, 34, y);
   line(
-    "Portfolio focus groups   /   selected condition vs total",
+    "Priority groups   /   matching records vs total",
     34,
     515,
     12,
@@ -105,7 +105,7 @@ export function brief(
     13,
     teal,
     true,
-    62,
+    78,
   );
   line(
     "Top records by priority     |     ID, name, outcome, score and analyst disposition",

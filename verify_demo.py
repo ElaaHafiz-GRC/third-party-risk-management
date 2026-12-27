@@ -38,6 +38,7 @@ with sync_playwright() as pw:
         p.get_by_text("Export PDF").click()
     dl.value.save_as("example.pdf")
     assert Path("example.pdf").read_bytes().startswith(b"%PDF-")
+    assert b"SYNTHETIC DATA" in Path("example.pdf").read_bytes()
     if os.getenv("AXE_PATH"):
         from pypdf import PdfReader
 
