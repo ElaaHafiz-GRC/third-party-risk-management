@@ -16,6 +16,14 @@ Northstar Paper is fictional. This exercise uses synthetic data to demonstrate a
 
 Aster Ledger processes restricted payroll data. Inspect vendor 1 and its latest questionnaire. Compare the required incident clause with the underlying evidence. In the local app add a reassessment using the same vendor ID. A positive MFA answer removes one 15-point gap. Confirm the contract and verify mitigation independently before changing the review date.
 
+## Snapshot findings
+
+13 of 30 suppliers depend on Cirrus. Eleven suppliers are high exposure and one lacks a completed assessment. The 43.3% dependency share signals a common failure mode even if suppliers pass individual checks.
+
+**Recommended next step** — Ask the largest dependency group for exit tests and recovery commitments. Review incident notification, deletion and audit rights before renewal.
+
+These results describe the bundled synthetic exercise. Time-based values can change on local refresh or rebuild.
+
 ## Guided review
 
 1. Use the summary and chart to identify the largest concentration. Select a nonempty bar to inspect its records.
