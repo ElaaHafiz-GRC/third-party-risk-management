@@ -1,3 +1,6 @@
+import { brief } from "./brief";
+const snapshot = document.getElementById("snapshot");
+const demo = Boolean(snapshot);
 import { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import "./ui.css";
@@ -14,6 +17,16 @@ type Row = {
   history: [string, Data][];
 };
 type Report = {
+  examples?: Record<string, { text: string; ids: number[] }>;
+  insight: {
+    title: string;
+    caption: string;
+    buckets: { name: string; ids: number[]; total: number }[];
+    chart: string;
+    series: [string, number][];
+    guidance: string;
+  };
+
   title: string;
   accent: string;
   forms: Record<string, Record<string, string | string[] | number[]>>;
@@ -22,6 +35,10 @@ type Report = {
   answer: null | { text: string; ids: number[] };
 };
 function App() {
+  const [segment, choose] = useState(""),
+    [page, turn] = useState(0),
+    [decisions, review] = useState<Record<number, string>>({});
+
   const [r, set] = useState<Report>(),
     [tab, T] = useState(""),
     [query, Q] = useState(""),
@@ -31,7 +48,21 @@ function App() {
     [err, X] = useState(""),
     [ask, A] = useState(""),
     [fatal, B] = useState("");
+  useEffect(() => turn(0), [segment, tab, query, filter, cell]);
   async function load(question = ask) {
+    if (snapshot) {
+      const data: Report = JSON.parse(snapshot.textContent!);
+      if (question)
+        data.answer = data.examples?.[question] || {
+          text: "Choose a sample question to inspect its recorded result.",
+          ids: [],
+        };
+      set(data);
+      document.title = data.title;
+      document.documentElement.style.setProperty("--brand", data.accent);
+      return;
+    }
+
     try {
       const res = await fetch("/report?q=" + encodeURIComponent(question));
       if (!res.ok) throw Error();
@@ -53,8 +84,11 @@ function App() {
     all = r.rows.filter((x) => x.kind === k).sort((a, b) => b.score - a.score);
   const labels = Array.from(new Set(all.map((x) => x.label)));
   const point = (x: Row) => x.data.Likelihood + "," + x.data.Impact;
+  const insight = r.insight,
+    subset = insight.buckets.find((b) => b.name === segment);
   const rows = all.filter(
     (x) =>
+      (!subset || subset.ids.includes(x.id)) &&
       (!cell || point(x) === cell) &&
       (!filter || filter === x.label) &&
       [x.id, x.note, x.label, ...Object.values(x.data)]
@@ -63,6 +97,8 @@ function App() {
         .includes(query.toLowerCase()),
   );
   function reset(t: string) {
+    choose("");
+    turn(0);
     T(t);
     F("");
     Q("");
@@ -82,7 +118,10 @@ function App() {
               scope: k,
               generated: new Date(),
               portfolio: r?.summary,
-              records: rows,
+              records: rows.map((x) => ({
+                ...x,
+                review: decisions[x.id] || "Unreviewed",
+              })),
             },
             null,
             2,
@@ -103,7 +142,9 @@ function App() {
         <b>
           <i>◈</i> Northstar <span>/ Assurance</span>
         </b>
-        <small>● &nbsp; SYNTHETIC DATA</small>
+        <small>
+          ● &nbsp; SYNTHETIC DATA · {demo ? "BROWSER LAB" : "LOCAL DATABASE"}
+        </small>
       </header>
       <main>
         <section>
@@ -111,7 +152,33 @@ function App() {
             <strong>ELAAHAFIZ-GRC &nbsp; / &nbsp; WORKSPACE</strong>
             <h1>{r.title}</h1>
           </div>
-          <div>
+          <div className="tools">
+            <button
+              onClick={() => {
+                review({});
+                reset(kinds[0]);
+                A("");
+                void load("");
+              }}
+            >
+              {demo ? "Reset demo" : "Reset filters & flags"}
+            </button>
+            <button
+              className="primary"
+              onClick={() =>
+                brief(
+                  r.title,
+                  k + " / " + insight.title,
+                  r.summary,
+                  rows,
+                  insight.guidance,
+                  insight.buckets,
+                  decisions,
+                )
+              }
+            >
+              Export PDF
+            </button>
             <button onClick={() => print()}>Print brief</button>{" "}
             <button onClick={download}>Export JSON ↓</button>
           </div>
@@ -125,7 +192,61 @@ function App() {
             </article>
           ))}
         </div>
-        <nav>
+        <div className="analytics">
+          <article>
+            <section>
+              <h2>{insight.title}</h2>
+              <strong>DRILL DOWN</strong>
+            </section>
+            <p>{insight.caption}</p>
+            <div className="segments">
+              {insight.buckets.map((b) => (
+                <button
+                  key={b.name}
+                  disabled={!b.ids.length}
+                  aria-pressed={segment === b.name}
+                  onClick={() => {
+                    reset(kinds[0]);
+                    choose(segment === b.name ? "" : b.name);
+                  }}
+                >
+                  <span>{b.name}</span>
+                  <span className="track">
+                    <span
+                      style={{ width: (b.ids.length / b.total) * 100 + "%" }}
+                    />
+                  </span>
+                  <b>
+                    {b.ids.length}/{b.total}
+                  </b>
+                </button>
+              ))}
+            </div>
+          </article>
+          <article>
+            <h2>{insight.chart}</h2>
+            <div className="columns">
+              {insight.series.map(([t, v]) => (
+                <div key={t}>
+                  <b>{v}</b>
+                  <div
+                    style={{
+                      height:
+                        Math.round(
+                          (+v /
+                            Math.max(1, ...insight.series.map((s) => +s[1]))) *
+                            80,
+                        ) + "px",
+                    }}
+                  />
+                  <span>{t}</span>
+                </div>
+              ))}
+            </div>
+            <p>{insight.guidance}</p>
+          </article>
+        </div>
+        <nav aria-label="Registers">
           {kinds.map((t) => (
             <button key={t} aria-pressed={t === k} onClick={() => reset(t)}>
               {t} <span>{r.rows.filter((x) => x.kind === t).length}</span>
@@ -199,40 +320,51 @@ function App() {
           <article className="list">
             <section>
               <input
+                aria-label="Search records"
                 type="search"
                 placeholder="Search records…"
                 value={query}
                 onChange={(e) => Q(e.target.value)}
               />
-              <button
-                className="primary"
-                onClick={() =>
-                  open({
-                    kind: k,
-                    id: 0,
-                    version: 0,
-                    data: {},
-                    history: [],
-                    label: "",
-                    score: 0,
-                    note: "",
-                  } as Row)
-                }
-              >
-                ＋ Add record
-              </button>
+              {demo ? (
+                <span className="navtip">
+                  Select a record to review · tab only
+                </span>
+              ) : (
+                <button
+                  className="primary"
+                  onClick={() =>
+                    open({
+                      kind: k,
+                      id: 0,
+                      version: 0,
+                      data: {},
+                      history: [],
+                      label: "",
+                      score: 0,
+                      note: "",
+                    } as Row)
+                  }
+                >
+                  ＋ Add record
+                </button>
+              )}
             </section>
             <section className="head">
               <b>
-                {rows.length} results · {filter || cell || "All outcomes"}
+                {rows.length} results · {segment}{" "}
+                {filter || cell || "All outcomes"}
               </b>
               <button onClick={() => reset(k)}>Clear filters</button>
             </section>
-            {rows.map((x) => (
+            {rows.slice(page * 10, page * 10 + 10).map((x) => (
               <button className="row" key={x.id} onClick={() => open(x)}>
                 <span className="num">#{String(x.id).padStart(2, "0")}</span>
                 <div>
                   <b>{x.data.Name}</b>
+                  {decisions[x.id] && (
+                    <span className="flag"> · {decisions[x.id]}</span>
+                  )}
                   <p>
                     {x.data.Owner} · {x.note}
                   </p>
@@ -241,6 +373,21 @@ function App() {
                 <b>{x.score}</b>
               </button>
             ))}
+            <section className="pager">
+              <button disabled={!page} onClick={() => turn(page - 1)}>
+                Previous
+              </button>
+              <span aria-live="polite">
+                {page + 1} / {Math.max(1, Math.ceil(rows.length / 10))} ·{" "}
+                {Object.keys(decisions).length} reviewed
+              </span>
+              <button
+                disabled={(page + 1) * 10 >= rows.length}
+                onClick={() => turn(page + 1)}
+              >
+                Next
+              </button>
+            </section>
             {!rows.length && <p>No matching records</p>}
           </article>
         </div>
@@ -253,7 +400,10 @@ function App() {
         <div className="shade" role="presentation">
           <dialog
             aria-label={edit.kind}
-            open
+            ref={(node) => {
+              if (node && !node.open) node.showModal();
+            }}
+            onCancel={() => E(undefined)}
             onKeyDown={(e) => {
               if (e.key === "Escape") E(undefined);
             }}
@@ -275,85 +425,117 @@ function App() {
                 </ol>
               </>
             )}
-            <form
-              onSubmit={async (e) => {
-                e.preventDefault();
-                const { id, version, kind } = edit;
-                try {
-                  let resp = await fetch("/records", {
-                    method: "POST",
-                    headers: {
-                      "Content-Type": "application/json",
-                      "X-Lab": "1",
-                    },
-                    body: JSON.stringify({
-                      id,
-                      version,
-                      kind,
-                      data: Object.fromEntries(new FormData(e.currentTarget)),
-                    }),
-                  });
-                  if (!resp.ok) {
-                    const problem = await resp.json();
-                    return X(
-                      typeof problem.detail === "string"
-                        ? problem.detail
-                        : "Check input",
-                    );
+            {edit.id > 0 && (
+              <label>
+                Analyst disposition · this tab only
+                <select
+                  value={decisions[edit.id] || ""}
+                  onChange={(e) => {
+                    const next = { ...decisions };
+                    if (e.target.value) next[edit.id] = e.target.value;
+                    else delete next[edit.id];
+                    review(next);
+                  }}
+                >
+                  <option value="">Unreviewed</option>
+                  <option>Escalate</option>
+                  <option>Follow up</option>
+                  <option>Reviewed</option>
+                </select>
+              </label>
+            )}
+            {demo ? (
+              <dl>
+                {Object.entries(edit.data).map(([key, value]) => (
+                  <div key={key} style={{ display: "contents" }}>
+                    <dt>{key}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : (
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  const { id, version, kind } = edit;
+                  try {
+                    let resp = await fetch("/records", {
+                      method: "POST",
+                      headers: {
+                        "Content-Type": "application/json",
+                        "X-Lab": "1",
+                      },
+                      body: JSON.stringify({
+                        id,
+                        version,
+                        kind,
+                        data: Object.fromEntries(new FormData(e.currentTarget)),
+                      }),
+                    });
+                    if (!resp.ok) {
+                      const problem = await resp.json();
+                      return X(
+                        typeof problem.detail === "string"
+                          ? problem.detail
+                          : "Check input",
+                      );
+                    }
+                    E(undefined);
+                    await load();
+                  } catch {
+                    X("Save could not be confirmed. Reload to verify.");
                   }
-                  E(undefined);
-                  await load();
-                } catch {
-                  X("Save could not be confirmed. Reload to verify.");
-                }
-              }}
-            >
-              {Object.entries(r.forms[edit.kind]).map(([name, opt]) => {
-                let props = {
-                  name,
-                  required: true,
-                  defaultValue: edit.data[name],
-                };
-                return (
-                  <label key={name}>
-                    {name}
-                    {Array.isArray(opt) ? (
-                      typeof opt[0] === "number" ? (
-                        <input
-                          {...props}
-                          type="number"
-                          min={opt[0]}
-                          max={opt[1]}
-                        />
+                }}
+              >
+                {Object.entries(r.forms[edit.kind]).map(([name, opt]) => {
+                  let props = {
+                    name,
+                    required: true,
+                    defaultValue: edit.data[name],
+                  };
+                  return (
+                    <label key={name}>
+                      {name}
+                      {Array.isArray(opt) ? (
+                        typeof opt[0] === "number" ? (
+                          <input
+                            {...props}
+                            type="number"
+                            min={opt[0]}
+                            max={opt[1]}
+                          />
+                        ) : (
+                          <select {...props}>
+                            {opt.map((o) => (
+                              <option key={o}>{o}</option>
+                            ))}
+                          </select>
+                        )
+                      ) : opt === "memo" ? (
+                        <textarea {...props} rows={4} maxLength={6000} />
                       ) : (
-                        <select {...props}>
-                          {opt.map((o) => (
-                            <option key={o}>{o}</option>
-                          ))}
-                        </select>
-                      )
-                    ) : opt === "memo" ? (
-                      <textarea {...props} rows={4} maxLength={6000} />
-                    ) : (
-                      <input {...props} type={opt} maxLength={140} />
-                    )}
-                  </label>
-                );
-              })}
-              <div role="alert">{err}</div>
-              <button className="primary">Save record</button>
-            </form>
-            <details>
-              <summary>Revision history ({edit.history.length})</summary>
-              {edit.history.map(([date, data], i) => (
-                <p key={i}>
-                  {date} UTC ·{" "}
-                  {Object.entries(data)
-                    .map(([k, v]) => k + " — " + v)
-                    .join(" · ")}
-                </p>
-              ))}
-            </details>
+                        <input {...props} type={opt} maxLength={140} />
+                      )}
+                    </label>
+                  );
+                })}
+                <div role="alert">{err}</div>
+                <button className="primary">Save record</button>
+              </form>
+            )}
+            {!demo && (
+              <details>
+                <summary>Revision history ({edit.history.length})</summary>
+                {edit.history.map(([date, data], i) => (
+                  <p key={i}>
+                    {date} UTC ·{" "}
+                    {Object.entries(data)
+                      .map(([k, v]) => k + " — " + v)
+                      .join(" · ")}
+                  </p>
+                ))}
+              </details>
+            )}
           </dialog>
         </div>
       )}
