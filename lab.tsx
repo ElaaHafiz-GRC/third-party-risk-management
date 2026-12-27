@@ -335,7 +335,12 @@ export function Shell({
         </b>
         <small>SYNTHETIC · {demo ? "BROWSER LAB" : "LOCAL LAB"}</small>
         <div className="actions">
-          <button onClick={() => dialog.current?.showModal()}>
+          <button
+            onClick={(e) => {
+              e.currentTarget.focus({ preventScroll: true });
+              dialog.current?.showModal();
+            }}
+          >
             Guided demo
           </button>
           <button onClick={registers}>Registers</button>
