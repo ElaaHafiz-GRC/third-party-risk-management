@@ -1,23 +1,63 @@
-# Third-party risk
+# Third-party risk & supplier assurance
 
-Prioritize supplier reviews using synthetic questionnaires, data sensitivity, due diligence findings and remediation status.
+**Which renewals need stronger safeguards, and how many services could fail if one shared provider went offline?**
 
-**ElaaHafiz-GRC** · Local portfolio lab with fictional Northstar Paper records. No certification or assurance opinion.
+**[Live Demo](https://elaahafiz-grc.github.io/third-party-risk-management/)** · [Offline HTML](docs/index.html) · [Example executive PDF](example.pdf) · [Mobile view](mobile.png) · [Original lab](README-v1.md)
 
-The [domain module](domain.py) contains the demonstration data and scoring or analysis rules.
+Open the self-contained demo locally by downloading `docs/index.html` and opening it in a browser. GitHub file view displays source.
 
-![Running dashboard](dashboard.png)
+The public demo runs entirely in your browser with synthetic records. Review flags are temporary. Use the local FastAPI edition to edit source records and save revisions.
 
-## Demonstration
-Filter High and inspect Finch Vault. Complete a questionnaire with vendor ID 4, then compare the new score. Record follow-up in the vendor action and change its review date.
+![Running application dashboard](dashboard.png)
 
-The most recent assessment wins by review date then ID. Each missing or negative response adds 15 points, including all three for an unassessed supplier. Tier adds 5/15/30, data adds 0/5/15 and overdue review adds 10. Moderate starts at 30 and high at 60. Review dates are reevaluated on load and save. No supplier connections.
+## Case study
 
+Northstar Paper is fictional. This exercise uses synthetic data to demonstrate a decision process.
 
-Select an outcome bar to filter. Search includes record details. Export JSON includes filtered records and their revisions with portfolio-wide metrics. Print brief uses the visible dashboard.
+**Skills demonstrated** — Supplier tiering, contractual review, due diligence, concentration analysis and reassessment
 
-## Run locally
-Use Python 3.12+ in a fresh virtual environment and Node 22+ with npm. From this directory run
+Aster Ledger processes restricted payroll data. Inspect vendor 1 and its latest questionnaire. Compare the required incident clause with the underlying evidence. In the local app add a reassessment using the same vendor ID. A positive MFA answer removes one 15-point gap. Confirm the contract and verify mitigation independently before changing the review date.
+
+## Snapshot findings
+
+13 of 30 suppliers depend on Cirrus. Eleven suppliers are high exposure and one lacks a completed assessment. The 43.3% dependency share signals a common failure mode even if suppliers pass individual checks.
+
+**Recommended next step** — Ask the largest dependency group for exit tests and recovery commitments. Review incident notification, deletion and audit rights before renewal.
+
+These results describe the bundled synthetic exercise. Time-based values can change on local refresh or rebuild.
+
+## Guided review
+
+1. Use the summary and chart to identify the largest concentration. Select a nonempty bar to inspect its records.
+2. Open a record, inspect the fields and set an analyst disposition. Close the detail pane. Export JSON to retain the full filtered selection with decisions.
+3. Export the PDF to brief a stakeholder. It summarizes the portfolio and up to seven priority records from the selection. Reset the demo to clear the review.
+4. For changes to the underlying records, run the local service below. Save a change and reopen the record to inspect revision history.
+
+## How to interpret the metrics
+
+Tier contributes 5, 15 or 30 points and data sensitivity contributes 0, 5 or 15. Each absent, negative or unknown answer adds 15, late review adds 10 and each open clause adds 5. Verified remediation reduces the total by 10 with a zero floor. High begins at 60, moderate at 30. The latest dated questionnaire wins, with ID breaking ties. Concentration is each shared provider’s percentage of active inventory by count. The bar numerator flags high exposure or an overdue review.
+
+The analysis and demo fixtures are in [domain.py](domain.py). Reference material is provided for context. Local scoring choices and illustrative mappings have no official standing.
+
+[NIST SP 800-161 Rev. 1 supply chain guidance](https://csrc.nist.gov/pubs/sp/800/161/r1/upd1/final) · [CSF 2.0 GV.SC](https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  UI[React and TypeScript] --> API[FastAPI validation]
+  API --> Rules[Python analysis]
+  API --> DB[(SQLite and revisions)]
+  Fixtures[Synthetic fixtures] --> Rules
+  Rules --> Snapshot[Build-time snapshot]
+  Snapshot --> Static[Isolated HTML demo]
+```
+
+The browser demo has no backend or network dependency. It uses a build-time snapshot. Review flags live in the current tab and disappear on reload. Reset clears those flags and filters. The full-stack edition supports validated edits, optimistic version checks, transactional revisions and recalculation. Review flags remain temporary in both editions. V2 defaults to `portfolio-v2.sqlite`, leaving the original database alone. Use a new LAB_DB path for a separate exercise. Do not reuse a V1 file.
+
+## Installation
+
+Use Python 3.12 in a fresh activated virtual environment and Node 24 or newer with npm. From the repository root run
 
 ```sh
 python -m pip install -r requirements.txt
@@ -26,42 +66,21 @@ npm run build
 python -m uvicorn server:app --host 127.0.0.1 --port 8913
 ```
 
-Open http://127.0.0.1:8913. SQLite seeds on first run. Set LAB_DB to a fresh file path for a separate demo.
+Open http://127.0.0.1:8913. The build uses Python to generate the browser snapshot directly from the fixtures. It does not export your SQLite database.
 
-## Verified results
-
-Windows checks on application commit `9ab7415e` passed using a clean source archive.
-
-| Check | Result |
-| --- | --- |
-| TypeScript and production build | Passed |
-| pytest | 4 passed |
-| Playwright Chromium | Passed at desktop and mobile viewport sizes |
-
-Unassessed suppliers and the effect of questionnaire changes on risk are covered by [domain tests](test_domain.py), alongside [API tests](test_api.py) for input validation, persistence, stale edits and request origin checks. The browser run exercised editing, filtering, reload and export. The mobile check measured horizontal overflow at 390 pixels.
-
-The test run emitted one Starlette deprecation warning about the HTTPX test client.
-
-## Reproduce the checks
-After building, run in this directory
+## Tests and evidence
 
 ```sh
 python -m pytest -q
 python -m playwright install chromium
 python capture.py
+python verify_demo.py
 ```
 
-The browser test writes desktop and [mobile](mobile.png) captures and edits only temporary data. Use a disposable LAB_DB for pytest if you want to avoid initializing the default file on import.
+Local Windows result — 7 passed, 1 warning in 8.07s. The Starlette test client emitted a deprecation warning. Both Chromium scripts passed. The local review also ran axe-core on the initial browser dashboard and parsed the downloaded PDF. The CI workflow repeats the build, pytest and browser scripts. [View GitHub Actions runs](https://github.com/ElaaHafiz-GRC/third-party-risk-management/actions/workflows/verify.yml). Running the scripts regenerates screenshots and the PDF.
 
-## Architecture
-```mermaid
-flowchart LR
-  UI[React + TypeScript] -->|GET report| API[FastAPI]
-  UI -->|POST records| API
-  API --> Rules[domain.py]
-  API -->|transaction| DB[(SQLite records and revisions)]
-```
+## Boundaries and authorship
 
-The domain schema drives form controls and server validation. Writes compare versions and recompute outcomes before commit. A failed validation rolls back both the record and revision. History uses UTC and is mutable by anyone with database access.
+The sample treats suppliers equally for concentration and assumes the stated dependencies. It cannot infer cascading outages or validate third-party attestations.
 
-Single-user loopback only. No login or tenant isolation. Host checks, a custom write header, origin validation, a content security policy and parameterized SQL restrict the demo surface. Keep data synthetic, including exports. No external integrations or live enforcement.
+Synthetic, single-user loopback exercise only. No login, tenant isolation, tamper-proof history, live enforcement or assurance opinion. Keep sensitive information out of forms and downloads. PDF output uses a short ASCII summary. Use JSON for full text. The portfolio was developed with AI assistance for implementation, documentation, fixtures and testing. It represents a simulated case study and makes no claim of employment, audit authority or certification.

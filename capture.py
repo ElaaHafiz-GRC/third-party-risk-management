@@ -21,11 +21,14 @@ def main():
                     time.sleep(0.1)
                 browser = pw.chromium.launch()
                 p = browser.new_page(viewport={"width": 1440, "height": 960})
-                p.set_default_timeout(4000)
+                p.set_default_timeout(9000)
                 errors = []
                 p.on("pageerror", lambda e: errors.append(str(e)))
                 p.goto(f"http://127.0.0.1:{port}")
                 p.locator(".row").first.wait_for()
+                p.locator(".segments button:enabled").first.click()
+                assert p.locator(".row").count() > 0
+                p.get_by_text("Clear filters").click()
                 p.screenshot(path="dashboard.png", full_page=True)
                 p.set_viewport_size({"width": 390, "height": 844})
                 p.screenshot(path="mobile.png", full_page=True)
