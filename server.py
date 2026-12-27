@@ -13,7 +13,7 @@ app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 app.add_middleware(
     TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"]
 )
-DB = os.environ.get("LAB_DB", "portfolio-v2.sqlite")
+DB = os.environ.get("LAB_DB", "portfolio-v3.sqlite")
 
 
 def connect():

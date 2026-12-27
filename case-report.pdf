@@ -1,0 +1,112 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /R 3 0 R /B 4 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 2145 >>
+stream
+0.05 0.13 0.22 rg 0 704 612 88 re f
+0.5 0.95 0.85 rg BT /B 10 Tf 35 763 Td (NORTHSTAR PAPER    /    SYNTHETIC DATA) Tj ET
+1 1 1 rg BT /B 19 Tf 35 726 Td (Supplier assessment) Tj ET
+0.09 0.16 0.24 rg BT /R 9 Tf 35 24 Td (Analyst simulation     /     2026-12-27 UTC     /     Page 1) Tj ET
+0.02 0.37 0.34 rg BT /B 9 Tf 35 677 Td (DATASET) Tj ET
+0.09 0.16 0.24 rg BT /R 10 Tf 35 661 Td (Northstar Paper / Synthetic) Tj ET
+0.02 0.37 0.34 rg BT /B 9 Tf 35 639 Td (REPORT) Tj ET
+0.09 0.16 0.24 rg BT /R 10 Tf 35 623 Td (Supplier assessment) Tj ET
+0.02 0.37 0.34 rg BT /B 9 Tf 35 601 Td (SUPPLIER) Tj ET
+0.09 0.16 0.24 rg BT /R 10 Tf 35 585 Td (Aster Ledger) Tj ET
+0.02 0.37 0.34 rg BT /B 9 Tf 35 563 Td (OWNER) Tj ET
+0.09 0.16 0.24 rg BT /R 10 Tf 35 547 Td (Finance) Tj ET
+0.02 0.37 0.34 rg BT /B 9 Tf 35 525 Td (SERVICE) Tj ET
+0.09 0.16 0.24 rg BT /R 10 Tf 35 509 Td (Payroll) Tj ET
+0.02 0.37 0.34 rg BT /B 9 Tf 35 487 Td (DATA) Tj ET
+0.09 0.16 0.24 rg BT /R 10 Tf 35 471 Td (Restricted) Tj ET
+0.02 0.37 0.34 rg BT /B 9 Tf 35 449 Td (CRITICALITY) Tj ET
+0.09 0.16 0.24 rg BT /R 10 Tf 35 433 Td (Critical) Tj ET
+0.02 0.37 0.34 rg BT /B 9 Tf 35 411 Td (DEPENDENCY) Tj ET
+0.09 0.16 0.24 rg BT /R 10 Tf 35 395 Td (Cirrus) Tj ET
+0.02 0.37 0.34 rg BT /B 9 Tf 35 373 Td (INHERENT / 100) Tj ET
+0.09 0.16 0.24 rg BT /R 10 Tf 35 357 Td (100) Tj ET
+0.02 0.37 0.34 rg BT /B 9 Tf 35 335 Td (SAFEGUARD CREDIT) Tj ET
+0.09 0.16 0.24 rg BT /R 10 Tf 35 319 Td (45) Tj ET
+0.02 0.37 0.34 rg BT /B 9 Tf 35 297 Td (CONTRACT CREDIT) Tj ET
+0.09 0.16 0.24 rg BT /R 10 Tf 35 281 Td (15) Tj ET
+0.02 0.37 0.34 rg BT /B 9 Tf 35 259 Td (LATE ADJUSTMENT) Tj ET
+0.09 0.16 0.24 rg BT /R 10 Tf 35 243 Td (0) Tj ET
+0.02 0.37 0.34 rg BT /B 9 Tf 35 221 Td (DISRUPTION ADJUSTMENT) Tj ET
+0.09 0.16 0.24 rg BT /R 10 Tf 35 205 Td (0) Tj ET
+0.02 0.37 0.34 rg BT /B 9 Tf 35 183 Td (RESIDUAL / 100) Tj ET
+0.09 0.16 0.24 rg BT /R 10 Tf 35 167 Td (40) Tj ET
+0.02 0.37 0.34 rg BT /B 9 Tf 35 145 Td (EVIDENCE EXPIRES) Tj ET
+0.09 0.16 0.24 rg BT /R 10 Tf 35 129 Td (2027-12-31) Tj ET
+0.02 0.37 0.34 rg BT /B 9 Tf 35 107 Td (REVIEW DUE) Tj ET
+0.09 0.16 0.24 rg BT /R 10 Tf 35 91 Td (2027-12-31) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /R 3 0 R /B 4 0 R >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 2163 >>
+stream
+0.05 0.13 0.22 rg 0 704 612 88 re f
+0.5 0.95 0.85 rg BT /B 10 Tf 35 763 Td (NORTHSTAR PAPER    /    SYNTHETIC DATA) Tj ET
+1 1 1 rg BT /B 19 Tf 35 726 Td (Supplier assessment) Tj ET
+0.09 0.16 0.24 rg BT /R 9 Tf 35 24 Td (Analyst simulation     /     2026-12-27 UTC     /     Page 2) Tj ET
+0.02 0.37 0.34 rg BT /B 9 Tf 35 677 Td (EVIDENCE) Tj ET
+0.09 0.16 0.24 rg BT /R 10 Tf 35 661 Td (Synthetic file P-43) Tj ET
+0.02 0.37 0.34 rg BT /B 9 Tf 35 639 Td (MFA ENFORCED) Tj ET
+0.09 0.16 0.24 rg BT /R 10 Tf 35 623 Td (Yes) Tj ET
+0.02 0.37 0.34 rg BT /B 9 Tf 35 601 Td (BACKUPS TESTED) Tj ET
+0.09 0.16 0.24 rg BT /R 10 Tf 35 585 Td (Yes) Tj ET
+0.02 0.37 0.34 rg BT /B 9 Tf 35 563 Td (INCIDENT NOTIFICATION AGREED) Tj ET
+0.09 0.16 0.24 rg BT /R 10 Tf 35 547 Td (Yes) Tj ET
+0.02 0.37 0.34 rg BT /B 9 Tf 35 525 Td (BREACH CLAUSE) Tj ET
+0.09 0.16 0.24 rg BT /R 10 Tf 35 509 Td (Yes) Tj ET
+0.02 0.37 0.34 rg BT /B 9 Tf 35 487 Td (EXIT DELETION CLAUSE) Tj ET
+0.09 0.16 0.24 rg BT /R 10 Tf 35 471 Td (Yes) Tj ET
+0.02 0.37 0.34 rg BT /B 9 Tf 35 449 Td (RIGHT TO AUDIT) Tj ET
+0.09 0.16 0.24 rg BT /R 10 Tf 35 433 Td (Yes) Tj ET
+0.02 0.37 0.34 rg BT /B 9 Tf 35 411 Td (STAGE) Tj ET
+0.09 0.16 0.24 rg BT /R 10 Tf 35 395 Td (Renewal) Tj ET
+0.02 0.37 0.34 rg BT /B 9 Tf 35 373 Td (DECISION) Tj ET
+0.09 0.16 0.24 rg BT /R 10 Tf 35 357 Td (Approve) Tj ET
+0.02 0.37 0.34 rg BT /B 9 Tf 35 335 Td (RATIONALE) Tj ET
+0.09 0.16 0.24 rg BT /R 10 Tf 35 319 Td (New contract and tests confirmed) Tj ET
+0.02 0.37 0.34 rg BT /B 9 Tf 35 297 Td (REMEDIATION) Tj ET
+0.09 0.16 0.24 rg BT /R 10 Tf 35 281 Td (Obtain new attestation) Tj ET
+0.02 0.37 0.34 rg BT /B 9 Tf 35 259 Td (SESSION TRAIL) Tj ET
+0.09 0.16 0.24 rg BT /R 10 Tf 35 243 Td (7 / Aster Ledger  -  Approve  -  New contract and tests confirmed | 6 / Aster) Tj ET
+0.09 0.16 0.24 rg BT /R 10 Tf 35 229 Td (Ledger  -  Reassessed Synthetic file P-43 | 5 / Aster Ledger  -  Backups tested) Tj ET
+0.09 0.16 0.24 rg BT /R 10 Tf 35 215 Td (Yes | 4 / Aster Ledger  -  MFA enforced Yes | 3 / Aster Ledger  -  Exit deletion) Tj ET
+0.09 0.16 0.24 rg BT /R 10 Tf 35 201 Td (clause Yes | 2 / Provider status Normal | 1 / Provider status Cirrus) Tj ET
+endstream
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000191 00000 n 
+0000000266 00000 n 
+0000000400 00000 n 
+0000002596 00000 n 
+0000002730 00000 n 
+trailer
+<< /Root 1 0 R /Size 9 >>
+startxref
+4944
+%%EOF
