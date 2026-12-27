@@ -23,3 +23,4 @@ jobs:
       - run: python -m playwright install --with-deps chromium
       - run: python capture.py
       - run: python verify_demo.py
+      - run: python scenario_test.py
