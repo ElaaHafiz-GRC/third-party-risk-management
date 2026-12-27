@@ -1,6 +1,10 @@
 # Third-party risk
 
-ElaaHafiz-GRC | Interactive local portfolio lab using fictional Northstar Paper data. No certification or assurance opinion.
+Prioritize supplier reviews using synthetic questionnaires, data sensitivity, due diligence findings and remediation status.
+
+**ElaaHafiz-GRC** · Local portfolio lab with fictional Northstar Paper records. No certification or assurance opinion.
+
+The [domain module](domain.py) contains the demonstration data and scoring or analysis rules.
 
 ![Running dashboard](dashboard.png)
 
@@ -24,7 +28,21 @@ python -m uvicorn server:app --host 127.0.0.1 --port 8913
 
 Open http://127.0.0.1:8913. SQLite seeds on first run. Set LAB_DB to a fresh file path for a separate demo.
 
-## Verification
+## Verified results
+
+Windows checks on application commit `9ab7415e` passed using a clean source archive.
+
+| Check | Result |
+| --- | --- |
+| TypeScript and production build | Passed |
+| pytest | 4 passed |
+| Playwright Chromium | Passed at desktop and mobile viewport sizes |
+
+Unassessed suppliers and the effect of questionnaire changes on risk are covered by [domain tests](test_domain.py), alongside [API tests](test_api.py) for input validation, persistence, stale edits and request origin checks. The browser run exercised editing, filtering, reload and export. The mobile check measured horizontal overflow at 390 pixels.
+
+The test run emitted one Starlette deprecation warning about the HTTPX test client.
+
+## Reproduce the checks
 After building, run in this directory
 
 ```sh
