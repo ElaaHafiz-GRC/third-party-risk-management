@@ -86,7 +86,7 @@ def modal(page, opener, close, esc=False):
     return s["capacity"]
 
 
-def test_size(p, w, h, guide=True):
+def check_viewport(p, w, h, guide=True):
     p.set_viewport_size(dict(width=w, height=h))
     p.locator(".lab h1" if guide else "article").first.wait_for()
     travel(p, -1)
@@ -142,5 +142,5 @@ if __name__ == "__main__":
         page.set_default_timeout(6000)
         page.goto(Path("docs/index.html").resolve().as_uri())
         for w, h in sizes:
-            print(test_size(page, w, h))
+            print(check_viewport(page, w, h))
         browser.close()
