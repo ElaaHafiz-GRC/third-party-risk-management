@@ -42,6 +42,7 @@ python -m playwright install chromium
 python capture.py
 python verify_demo.py
 python scenario_test.py
+python scroll_test.py
 python -m uvicorn server:app --host 127.0.0.1 --port 8913
 ```
 

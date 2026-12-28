@@ -2,7 +2,7 @@ import Workspace from "./workspace";
 import { brief } from "./brief";
 const snapshot = document.getElementById("snapshot");
 const demo = Boolean(snapshot);
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { createRoot } from "react-dom/client";
 import "./ui.css";
 type Data = Record<string, string>;
@@ -35,7 +35,24 @@ type Report = {
   summary: Data;
   answer: null | { text: string; ids: number[] };
 };
+// Keep ISO dates intact without changing searchable or exported values.
+function dated(text: string) {
+  return text.split(/(\d{4}-\d{2}-\d{2})/).map((part, i) =>
+    i % 2 ? (
+      <time key={i} dateTime={part}>
+        {part}
+      </time>
+    ) : (
+      part
+    ),
+  );
+}
 function App() {
+  const record = useRef<HTMLDialogElement | null>(null);
+  const showRecord = useCallback((node: HTMLDialogElement | null) => {
+    record.current = node;
+    if (node && !node.open) node.showModal();
+  }, []);
   const [registers, toggle] = useState(false);
   const [segment, choose] = useState(""),
     [page, turn] = useState(0),
@@ -106,7 +123,8 @@ function App() {
     Q("");
     C("");
   }
-  function open(x: Row) {
+  function open(trigger: HTMLButtonElement, x: Row) {
+    trigger.focus({ preventScroll: true });
     X("");
     E(x);
   }
@@ -255,17 +273,27 @@ function App() {
                     <div key={t}>
                       <b>{v}</b>
                       <div
-                        style={{
-                          height:
-                            Math.round(
-                              (+v /
+                        style={
+                          {
+                            "--share":
+                              (v /
                                 Math.max(
                                   1,
-                                  ...insight.series.map((s) => +s[1]),
+                                  ...insight.series.map((s) => s[1]),
                                 )) *
-                                80,
-                            ) + "px",
-                        }}
+                                100 +
+                              "%",
+                            height:
+                              Math.round(
+                                (+v /
+                                  Math.max(
+                                    1,
+                                    ...insight.series.map((s) => +s[1]),
+                                  )) *
+                                  80,
+                              ) + "px",
+                          } as React.CSSProperties
+                        }
                       />
                       <span>{t}</span>
                     </div>
@@ -293,7 +321,10 @@ function App() {
                     )
                     .slice(0, 5)
                     .map((x) => (
-                      <button key={x.id} onClick={() => open(x)}>
+                      <button
+                        key={x.id}
+                        onClick={(e) => open(e.currentTarget, x)}
+                      >
                         <strong>{x.data["Next review"]}</strong>
                         <p>{x.data.Name}</p>
                         {x.data.Tier}
@@ -340,7 +371,11 @@ function App() {
                 <article>
                   <h3>Highest priority</h3>
                   {all.slice(0, 3).map((x) => (
-                    <button className="rank" key={x.id} onClick={() => open(x)}>
+                    <button
+                      className="rank"
+                      key={x.id}
+                      onClick={(e) => open(e.currentTarget, x)}
+                    >
                       <b>{x.score}</b>
                       {x.data.Name}
                     </button>
@@ -363,8 +398,8 @@ function App() {
                   ) : (
                     <button
                       className="primary"
-                      onClick={() =>
-                        open({
+                      onClick={(e) =>
+                        open(e.currentTarget, {
                           kind: k,
                           id: 0,
                           version: 0,
@@ -388,7 +423,11 @@ function App() {
                   <button onClick={() => reset(k)}>Clear filters</button>
                 </section>
                 {rows.slice(page * 10, page * 10 + 10).map((x) => (
-                  <button className="row" key={x.id} onClick={() => open(x)}>
+                  <button
+                    className="row"
+                    key={x.id}
+                    onClick={(e) => open(e.currentTarget, x)}
+                  >
                     <span className="num">
                       #{String(x.id).padStart(2, "0")}
                     </span>
@@ -398,7 +437,7 @@ function App() {
                         <span className="flag"> · {decisions[x.id]}</span>
                       )}
                       <p>
-                        {x.data.Owner} · {x.note}
+                        {x.data.Owner} · {dated(x.note)}
                       </p>
                     </div>
                     <em>{x.label}</em>
@@ -429,149 +468,143 @@ function App() {
             </footer>
           </main>
           {edit && (
-            <div className="shade" role="presentation">
-              <dialog
-                aria-label={edit.kind}
-                ref={(node) => {
-                  if (node && !node.open) node.showModal();
-                }}
-                onCancel={() => E(undefined)}
-                onKeyDown={(e) => {
-                  if (e.key === "Escape") E(undefined);
-                }}
-              >
-                <section>
-                  <h2>
-                    {edit.kind} / {edit.id ? "#" + edit.id : "New"}
-                  </h2>
-                  <button onClick={() => E(undefined)}>Close</button>
-                </section>
-                <p>{edit.note}</p>
-                {edit.timeline && (
-                  <>
-                    <h3>Case timeline · UTC</h3>
-                    <ol>
-                      {edit.timeline.map((line, i) => (
-                        <li key={i}>{line}</li>
-                      ))}
-                    </ol>
-                  </>
-                )}
-                {edit.id > 0 && (
-                  <label>
-                    Analyst disposition · this tab only
-                    <select
-                      value={decisions[edit.id] || ""}
-                      onChange={(e) => {
-                        const next = { ...decisions };
-                        if (e.target.value) next[edit.id] = e.target.value;
-                        else delete next[edit.id];
-                        review(next);
-                      }}
-                    >
-                      <option value="">Unreviewed</option>
-                      <option>Escalate</option>
-                      <option>Follow up</option>
-                      <option>Reviewed</option>
-                    </select>
-                  </label>
-                )}
-                {demo ? (
-                  <dl>
-                    {Object.entries(edit.data).map(([key, value]) => (
-                      <div key={key} style={{ display: "contents" }}>
-                        <dt>{key}</dt>
-                        <dd>{value}</dd>
-                      </div>
+            <dialog
+              aria-label={edit.kind}
+              className="record"
+              ref={showRecord}
+              onClose={() => E(undefined)}
+            >
+              <section>
+                <h2>
+                  {edit.kind} / {edit.id ? "#" + edit.id : "New"}
+                </h2>
+                <button onClick={() => record.current?.close()}>Close</button>
+              </section>
+              <p>{edit.note}</p>
+              {edit.timeline && (
+                <>
+                  <h3>Case timeline · UTC</h3>
+                  <ol>
+                    {edit.timeline.map((line, i) => (
+                      <li key={i}>{dated(line)}</li>
                     ))}
-                  </dl>
-                ) : (
-                  <form
-                    onSubmit={async (e) => {
-                      e.preventDefault();
-                      const { id, version, kind } = edit;
-                      try {
-                        let resp = await fetch("/records", {
-                          method: "POST",
-                          headers: {
-                            "Content-Type": "application/json",
-                            "X-Lab": "1",
-                          },
-                          body: JSON.stringify({
-                            id,
-                            version,
-                            kind,
-                            data: Object.fromEntries(
-                              new FormData(e.currentTarget),
-                            ),
-                          }),
-                        });
-                        if (!resp.ok) {
-                          const problem = await resp.json();
-                          return X(
-                            typeof problem.detail === "string"
-                              ? problem.detail
-                              : "Check input",
-                          );
-                        }
-                        E(undefined);
-                        await load();
-                      } catch {
-                        X("Save could not be confirmed. Reload to verify.");
-                      }
+                  </ol>
+                </>
+              )}
+              {edit.id > 0 && (
+                <label>
+                  Analyst disposition · this tab only
+                  <select
+                    value={decisions[edit.id] || ""}
+                    onChange={(e) => {
+                      const next = { ...decisions };
+                      if (e.target.value) next[edit.id] = e.target.value;
+                      else delete next[edit.id];
+                      review(next);
                     }}
                   >
-                    {Object.entries(r.forms[edit.kind]).map(([name, opt]) => {
-                      let props = {
-                        name,
-                        required: true,
-                        defaultValue: edit.data[name],
-                      };
-                      return (
-                        <label key={name}>
-                          {name}
-                          {Array.isArray(opt) ? (
-                            typeof opt[0] === "number" ? (
-                              <input
-                                {...props}
-                                type="number"
-                                min={opt[0]}
-                                max={opt[1]}
-                              />
-                            ) : (
-                              <select {...props}>
-                                {opt.map((o) => (
-                                  <option key={o}>{o}</option>
-                                ))}
-                              </select>
-                            )
-                          ) : opt === "memo" ? (
-                            <textarea {...props} rows={4} maxLength={6000} />
+                    <option value="">Unreviewed</option>
+                    <option>Escalate</option>
+                    <option>Follow up</option>
+                    <option>Reviewed</option>
+                  </select>
+                </label>
+              )}
+              {demo ? (
+                <dl>
+                  {Object.entries(edit.data).map(([key, value]) => (
+                    <div key={key} style={{ display: "contents" }}>
+                      <dt>{key}</dt>
+                      <dd>{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : (
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    const { id, version, kind } = edit;
+                    try {
+                      let resp = await fetch("/records", {
+                        method: "POST",
+                        headers: {
+                          "Content-Type": "application/json",
+                          "X-Lab": "1",
+                        },
+                        body: JSON.stringify({
+                          id,
+                          version,
+                          kind,
+                          data: Object.fromEntries(
+                            new FormData(e.currentTarget),
+                          ),
+                        }),
+                      });
+                      if (!resp.ok) {
+                        const problem = await resp.json();
+                        return X(
+                          typeof problem.detail === "string"
+                            ? problem.detail
+                            : "Check input",
+                        );
+                      }
+                      record.current?.close();
+                      await load();
+                    } catch {
+                      X("Save could not be confirmed. Reload to verify.");
+                    }
+                  }}
+                >
+                  {Object.entries(r.forms[edit.kind]).map(([name, opt]) => {
+                    let props = {
+                      name,
+                      required: true,
+                      defaultValue: edit.data[name],
+                    };
+                    return (
+                      <label key={name}>
+                        {name}
+                        {Array.isArray(opt) ? (
+                          typeof opt[0] === "number" ? (
+                            <input
+                              {...props}
+                              type="number"
+                              min={opt[0]}
+                              max={opt[1]}
+                            />
                           ) : (
-                            <input {...props} type={opt} maxLength={140} />
-                          )}
-                        </label>
-                      );
-                    })}
-                    <div role="alert">{err}</div>
-                    <button className="primary">Save record</button>
-                  </form>
-                )}
-                {!demo && (
-                  <details>
-                    <summary>Revision history ({edit.history.length})</summary>
-                    {edit.history.map(([date, data], i) => (
-                      <p key={i}>
-                        {date} UTC ·{" "}
-                        {Object.entries(data)
-                          .map(([k, v]) => k + " — " + v)
-                          .join(" · ")}
-                      </p>
-                    ))}
-                  </details>
-                )}
-              </dialog>
-            </div>
+                            <select {...props}>
+                              {opt.map((o) => (
+                                <option key={o}>{o}</option>
+                              ))}
+                            </select>
+                          )
+                        ) : opt === "memo" ? (
+                          <textarea {...props} rows={4} maxLength={6000} />
+                        ) : (
+                          <input {...props} type={opt} maxLength={140} />
+                        )}
+                      </label>
+                    );
+                  })}
+                  <div role="alert">{err}</div>
+                  <button className="primary">Save record</button>
+                </form>
+              )}
+              {!demo && (
+                <details>
+                  <summary>Revision history ({edit.history.length})</summary>
+                  {edit.history.map(([date, data], i) => (
+                    <p key={i}>
+                      {date} UTC ·{" "}
+                      {Object.entries(data)
+                        .map(([k, v]) => k + " — " + v)
+                        .join(" · ")}
+                    </p>
+                  ))}
+                </details>
+              )}
+            </dialog>
           )}
         </>
       )}
